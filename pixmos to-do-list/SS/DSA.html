@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PinMe - Motivational Todo & Dream Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="PinMe">
+    <meta name="description" content="Track your daily tasks and dreams with PinMe - A motivational productivity app">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="new-styles.css">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-atom"></i>
+                <span>Shadow Realm</span>
+            </div>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Floating Particles Background -->
+    <div class="particles-container" id="particles-container"></div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        <!-- Futuristic HUD Header -->
+        <header class="hud-header">
+            <div class="hud-content">
+                <div class="logo-cyber">
+                    <div class="logo-glow">
+                        <i class="fas fa-atom"></i>
+                        <span class="logo-text">Shadow Realm Tasks</span>
+                    </div>
+                </div>
+                
+                <!-- Digital Time/Date Panel -->
+                <div class="time-hud">
+                    <div class="time-display">
+                        <div class="current-time-hud" id="current-time-hud"></div>
+                        <div class="current-date-hud" id="current-date-hud"></div>
+                        <div class="weekday-hud" id="weekday-hud"></div>
+                    </div>
+                </div>
+
+                <div class="header-actions-cyber">
+                    <button id="settings-btn" class="cyber-btn" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-page="todos">
+                <i class="fas fa-check-circle"></i>
+                <span>Tasks</span>
+            </button>
+            <button class="nav-item" data-page="dreams">
+                <i class="fas fa-star"></i>
+                <span>Dreams</span>
+            </button>
+            <button class="nav-item" data-page="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Page -->
+            <div id="home-page" class="page active">
+                <!-- APP NAME Header -->
+                <div class="app-name-header">
+                    APP NAME
+                </div>
+
+                <!-- Today's Overview Card -->
+                <div class="cyber-card overview-card">
+                    <div class="progress-circle-container">
+                        <div class="progress-circle" id="progress-circle-main">
+                            <div class="progress-text">
+                                <div class="progress-percentage" id="progress-percentage-main">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-section">
+                        <div class="chart-title">REPLACE THE LINECHART OF TO-DO LIST</div>
+                        <div class="chart-container">
+                            <canvas id="progress-chart" width="200" height="80"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dream Cards -->
+                <div class="dream-cards-grid">
+                    <div class="dream-card-mini" id="dream-card-1" onclick="app.openDreamModal(0)">
+                        <div class="dream-image-mini" id="dream-image-1">
+                            <i class="fas fa-plus add-dream-icon"></i>
+                        </div>
+                        <div class="dream-title-mini" id="dream-title-1">dream picture one</div>
+                    </div>
+                    
+                    <div class="dream-card-mini" id="dream-card-2" onclick="app.openDreamModal(1)">
+                        <div class="dream-image-mini" id="dream-image-2">
+                            <i class="fas fa-plus add-dream-icon"></i>
+                        </div>
+                        <div class="dream-title-mini" id="dream-title-2">dream picture two</div>
+                    </div>
+                    
+                    <div class="dream-card-mini" id="dream-card-3" onclick="app.openDreamModal(2)">
+                        <div class="dream-image-mini" id="dream-image-3">
+                            <i class="fas fa-plus add-dream-icon"></i>
+                        </div>
+                        <div class="dream-title-mini" id="dream-title-3">dream picture three</div>
+                    </div>
+                </div>
+
+                <!-- Time and Date Card -->
+                <div class="time-date-card">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 2rem;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; font-weight: 900;">🕐</div>
+                            <div style="font-size: 0.9rem; margin-top: 0.5rem;">TIME</div>
+                        </div>
+                        <div style="width: 2px; height: 40px; background: #999;"></div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.2rem; font-weight: 900;" id="date-display-main">DATE AND DAY</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Streak Cards -->
+                <div class="streak-card">
+                    <div class="streak-item">
+                        <span class="streak-label">🔥 Day Streak</span>
+                        <span class="streak-value" id="day-streak-main">0</span>
+                    </div>
+                </div>
+
+                <div class="streak-card">
+                    <div class="streak-item">
+                        <span class="streak-label">🏆 Day Streak</span>
+                        <span class="streak-value" id="consistency-streak-main">0</span>
+                    </div>
+                </div>
+
+                <!-- Today's To-Do List -->
+                <div class="todo-card">
+                    <div class="todo-header">TODAY (TO-DO-LIST)</div>
+                    
+                    <div class="todo-input-section">
+                        <div class="input-cyber-group">
+                            <input type="text" id="todo-input-main" placeholder="Add a new task..." class="cyber-input">
+                            <button id="add-todo-main" class="cyber-add-btn">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="todo-list-cyber" id="todo-list-main">
+                        <p style="text-align: center; color: #999; padding: 2rem;">No tasks for today. Add some tasks to get started!</p>
+                    </div>
+
+                    <div class="submit-section-cyber" id="submit-section-cyber">
+                        <button id="submit-todos-main" class="cyber-submit-btn">
+                            Submit Today's Tasks
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Todos Page -->
+            <div id="todos-page" class="page">
+                <div class="page-header">
+                    <h2>Daily Tasks</h2>
+                    <div class="submission-status" id="submission-status">
+                        <i class="fas fa-clock"></i>
+                        <span id="status-text">Submissions open until 12:00 PM</span>
+                    </div>
+                </div>
+
+                <div class="todo-input-section" id="todo-input-section">
+                    <div class="input-group">
+                        <input type="text" id="todo-input" placeholder="Add a new task..." maxlength="100">
+                        <button id="add-todo-btn" class="add-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="quick-add-buttons">
+                        <button class="quick-add" data-task="Morning workout">🏃‍♂️ Workout</button>
+                        <button class="quick-add" data-task="Read for 30 minutes">📚 Reading</button>
+                        <button class="quick-add" data-task="Meditate">🧘‍♀️ Meditate</button>
+                        <button class="quick-add" data-task="Drink 8 glasses of water">💧 Hydrate</button>
+                    </div>
+                </div>
+
+                <div class="todo-list" id="todo-list">
+                    <!-- Todos will be dynamically added here -->
+                </div>
+
+                <div class="submission-section" id="submission-section">
+                    <button id="submit-todos-btn" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Today's Tasks
+                    </button>
+                    <p class="submission-note">You can only submit tasks before 12:00 PM</p>
+                </div>
+
+                <div class="warning-message" id="warning-message" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Submissions are closed for today. Come back tomorrow at 12:00 AM to set new tasks!</p>
+                </div>
+            </div>
+
+            <!-- Dreams Page -->
+            <div id="dreams-page" class="page">
+                <div class="page-header">
+                    <h2>Dream Board</h2>
+                    <p class="page-subtitle">Visualize your goals and aspirations</p>
+                </div>
+
+                <div class="dream-input-section">
+                    <div class="input-group">
+                        <textarea id="dream-input" placeholder="Describe your dream or goal..." rows="4" maxlength="500"></textarea>
+                    </div>
+                    
+                    <div class="photo-upload-section">
+                        <label for="dream-photo" class="photo-upload-label">
+                            <i class="fas fa-camera"></i>
+                            <span>Add Dream Photo</span>
+                        </label>
+                        <input type="file" id="dream-photo" accept="image/*" style="display: none;">
+                        <div id="photo-preview" class="photo-preview" style="display: none;">
+                            <img id="preview-image" src="" alt="Dream photo preview">
+                            <button id="remove-photo" class="remove-photo-btn">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="save-dream-btn" class="save-dream-btn">
+                        <i class="fas fa-heart"></i>
+                        Save Dream
+                    </button>
+                </div>
+
+                <div class="dreams-grid" id="dreams-grid">
+                    <!-- Dreams will be dynamically added here -->
+                </div>
+            </div>
+
+            <!-- Progress Page -->
+            <div id="progress-page" class="page">
+                <div class="page-header">
+                    <h2>Your Progress</h2>
+                    <p class="page-subtitle">Track your journey to success</p>
+                </div>
+
+                <div class="achievement-section">
+                    <h3>Achievements</h3>
+                    <div class="badges-grid" id="badges-grid">
+                        <!-- Badges will be dynamically added here -->
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <h3>Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-header">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>Total Days</span>
+                            </div>
+                            <div class="stat-value" id="total-days">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-header">
+                                <i class="fas fa-tasks"></i>
+                                <span>Tasks Completed</span>
+                            </div>
+                            <div class="stat-value" id="total-completed">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-header">
+                                <i class="fas fa-fire"></i>
+                                <span>Best Streak</span>
+                            </div>
+                            <div class="stat-value" id="best-streak">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-header">
+                                <i class="fas fa-star"></i>
+                                <span>Dreams Added</span>
+                            </div>
+                            <div class="stat-value" id="dreams-count">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-section">
+                    <h3>Completion History</h3>
+                    <div class="history-chart" id="history-chart">
+                        <!-- History visualization will be added here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Success Modal -->
+        <div id="success-modal" class="modal" style="display: none;">
+            <div class="modal-content success-content">
+                <div class="success-animation">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3>Mission Accomplished! 🎉</h3>
+                <p id="success-message">You've completed all your tasks for today!</p>
+                <div id="dream-highlight" class="dream-highlight" style="display: none;">
+                    <p>Remember your dream:</p>
+                    <div id="highlighted-dream"></div>
+                </div>
+                <button id="close-success-modal" class="cyber-btn-modal">Continue Journey</button>
+            </div>
+        </div>
+
+        <!-- Dream Vision Board Modal -->
+        <div id="dream-modal" class="modal dream-vision-modal" style="display: none;">
+            <div class="dream-modal-content">
+                <div class="dream-modal-header">
+                    <h3 class="dream-modal-title">Vision Board</h3>
+                    <button id="close-dream-modal" class="close-btn-cyber">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="dream-modal-body">
+                    <div class="dream-input-section-modal">
+                        <textarea id="dream-input-modal" placeholder="Describe your dream, goal, or vision..." class="cyber-textarea"></textarea>
+                        
+                        <div class="photo-upload-cyber">
+                            <label for="dream-photo-modal" class="photo-upload-cyber-label">
+                                <i class="fas fa-camera"></i>
+                                <span>Add Vision Image</span>
+                            </label>
+                            <input type="file" id="dream-photo-modal" accept="image/*" style="display: none;">
+                        </div>
+                        
+                        <div id="photo-preview-modal" class="photo-preview-cyber" style="display: none;">
+                            <img id="preview-image-modal" src="" alt="Dream preview">
+                            <button id="remove-photo-modal" class="remove-photo-cyber">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <button id="save-dream-modal" class="cyber-save-btn">
+                            <i class="fas fa-save"></i>
+                            <span>Save to Vision Board</span>
+                        </button>
+                    </div>
+                    
+                    <div class="existing-dream-display" id="existing-dream-display" style="display: none;">
+                        <div class="dream-image-full" id="dream-image-full"></div>
+                        <div class="dream-text-full" id="dream-text-full"></div>
+                        <div class="dream-actions-full">
+                            <button id="edit-dream-btn" class="cyber-btn-secondary">
+                                <i class="fas fa-edit"></i>
+                                Edit Vision
+                            </button>
+                            <button id="delete-dream-btn" class="cyber-btn-danger">
+                                <i class="fas fa-trash"></i>
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Settings</h3>
+                    <button id="close-settings" class="close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-item">
+                        <label for="notification-toggle">Daily Reminders</label>
+                        <input type="checkbox" id="notification-toggle" class="toggle-switch">
+                    </div>
+                    <div class="setting-item">
+                        <label for="warning-message-input">Custom Warning Message</label>
+                        <textarea id="warning-message-input" placeholder="Enter custom warning message..." rows="3"></textarea>
+                    </div>
+                    <div class="setting-item">
+                        <button id="reset-data-btn" class="danger-btn">Reset All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script>
+        // Fallback to hide loading screen if app doesn't load
+        setTimeout(() => {
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen && loadingScreen.style.display !== 'none') {
+                loadingScreen.style.display = 'none';
+                console.log('Loading screen hidden by fallback');
+            }
+        }, 5000);
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>

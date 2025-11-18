@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Tracker - Motivational PWA</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#9C27FF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dream Tracker">
+    <meta name="description" content="Track your daily tasks and dreams with motivational PWA">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="wireframe-styles.css">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-star"></i>
+                <span>SOMPUSHP TO-DO-LIST</span>
+            </div>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Floating Particles Background -->
+    <div class="particles-container" id="particles-container"></div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        
+        <!-- Navigation Tabs - Moved to lower position -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="daily">Daily Tasks</button>
+            <button class="nav-tab" data-tab="monthly">Monthly Progress</button>
+            <button class="nav-tab" data-tab="notes">Notes</button>
+        </div>
+        
+        <!-- Daily Tab Content -->
+        <div id="daily-tab" class="tab-content active">
+            <!-- 1. TOP HEADER - APP NAME -->
+            <div class="app-name-header">
+                SOMPUSHP TO-DO-LIST
+            </div>
+
+        <!-- 2. PROGRESS SECTION -->
+        <div class="progress-section">
+            <!-- Left: Circular Progress Overview -->
+            <div class="progress-overview">
+                <div class="progress-title">Today's Overview</div>
+                <div class="progress-circle" id="progress-circle">
+                    <div class="progress-text">
+                        <div class="progress-percentage" id="progress-percentage">0%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right: Line Chart Card -->
+            <div class="chart-card">
+                <div class="chart-title">MAKE THE LINE CHART OF TO-DO LIST</div>
+                <div class="chart-container">
+                    <canvas id="weekly-chart" width="280" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. DREAM SECTION -->
+        <div class="dream-section">
+            <div class="dream-section-title">Dream Board</div>
+            <div class="dream-cards-container">
+                <div class="dream-card-wrapper">
+                    <div class="dream-card-flag" id="dream-card-1" onclick="openDreamModal(0)">
+                        <div class="dream-image" id="dream-image-1">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="dream-flag-tail"></div>
+                    </div>
+                    <div class="dream-title-box" id="dream-title-1">Add Dream 1</div>
+                </div>
+                
+                <div class="dream-card-wrapper">
+                    <div class="dream-card-flag" id="dream-card-2" onclick="openDreamModal(1)">
+                        <div class="dream-image" id="dream-image-2">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="dream-flag-tail"></div>
+                    </div>
+                    <div class="dream-title-box" id="dream-title-2">Add Dream 2</div>
+                </div>
+                
+                <div class="dream-card-wrapper">
+                    <div class="dream-card-flag" id="dream-card-3" onclick="openDreamModal(2)">
+                        <div class="dream-image" id="dream-image-3">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="dream-flag-tail"></div>
+                    </div>
+                    <div class="dream-title-box" id="dream-title-3">Add Dream 3</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. DATE TIME BOX -->
+        <div class="completion-box">
+            <div class="datetime-display">
+                <div class="current-time" id="current-time">12:00 PM</div>
+                <div class="current-date" id="current-date">Nov 17, 2025</div>
+                <div class="completion-rate" id="completion-text">0% Completion</div>
+            </div>
+        </div>
+
+        <!-- 5. STREAK BOX 1 -->
+        <div class="streak-box">
+            <span id="streak-1">0 Day Streak</span>
+        </div>
+
+        <!-- 6. STREAK BOX 2 -->
+        <div class="streak-box">
+            <span id="streak-2">0 Day Streak</span>
+        </div>
+
+        <!-- 7. TODAY (TO-DO-LIST) SECTION -->
+        <div class="todo-section">
+            <div class="todo-header">TODAY (TO-DO-LIST)</div>
+            
+            <!-- Input Bar + Plus Button -->
+            <div class="todo-input-container">
+                <input type="text" id="todo-input" placeholder="Add a new task..." class="todo-input">
+                <button id="add-todo-btn" class="add-todo-btn">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- Tasks List Area -->
+            <div class="todo-list" id="todo-list">
+                <div class="empty-state">
+                    <p>No tasks for today. Add some tasks to get started!</p>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="submit-container">
+                <button id="submit-btn" class="submit-btn">
+                    <i class="fas fa-paper-plane"></i>
+                    Submit Today's Tasks
+                </button>
+                
+                <!-- Time Settings Button -->
+                <button id="time-settings-btn" class="time-settings-btn" title="Customize Submit Time">
+                    <i class="fas fa-clock"></i>
+                </button>
+                
+                <div id="warning-message" class="warning-message" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Submissions are closed after your selected time. Try again tomorrow!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. CUSTOM CATEGORIES SECTION -->
+        <div class="categories-section">
+            <div class="categories-header">
+                <h3>Custom Categories</h3>
+                <button id="add-category-btn" class="add-category-btn">
+                    <i class="fas fa-plus"></i>
+                    Add Category
+                </button>
+            </div>
+            <div class="categories-container" id="categories-container">
+                <div class="empty-categories">
+                    <p>No custom categories yet. Click "Add Category" to create one!</p>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Notes Tab Content -->
+        <div id="notes-tab" class="tab-content">
+            <div class="notes-header">
+                <h2>Personal Notes</h2>
+                <div class="notes-actions">
+                    <button id="save-notes-btn" class="save-notes-btn">
+                        <i class="fas fa-save"></i>
+                        Save Notes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="notes-search-section">
+                <div class="search-container">
+                    <input type="text" id="notes-search" class="notes-search-input" placeholder="Search in notes...">
+                    <button id="clear-search" class="clear-search-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formatting Toolbar -->
+            <div class="formatting-toolbar">
+                <button class="format-btn" data-command="bold" title="Bold">
+                    <i class="fas fa-bold"></i>
+                </button>
+                <button class="format-btn" data-command="italic" title="Italic">
+                    <i class="fas fa-italic"></i>
+                </button>
+                <button class="format-btn" data-command="underline" title="Underline">
+                    <i class="fas fa-underline"></i>
+                </button>
+                <div class="toolbar-separator"></div>
+                <button class="format-btn" data-command="insertUnorderedList" title="Bullet Points">
+                    <i class="fas fa-list-ul"></i>
+                </button>
+                <button class="format-btn" data-command="insertOrderedList" title="Numbered List">
+                    <i class="fas fa-list-ol"></i>
+                </button>
+                <div class="toolbar-separator"></div>
+                <button class="format-btn" data-command="undo" title="Undo">
+                    <i class="fas fa-undo"></i>
+                </button>
+                <button class="format-btn" data-command="redo" title="Redo">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+
+            <!-- Notes Editor -->
+            <div class="notes-editor-container">
+                <div id="notes-editor" class="notes-editor" contenteditable="true" placeholder="Start typing your notes here...">
+                </div>
+            </div>
+
+            <!-- Auto-save Status -->
+            <div class="auto-save-status">
+                <span id="save-status">Auto-save: Ready</span>
+            </div>
+        </div>
+
+        <!-- Monthly Tab Content -->
+        <div id="monthly-tab" class="tab-content">
+            <!-- Monthly Header -->
+            <div class="monthly-header">
+                <h2>Monthly Progress & Planner</h2>
+                <div class="month-navigation">
+                    <button id="prev-month" class="month-nav-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span id="current-month-year">November 2025</span>
+                    <button id="next-month" class="month-nav-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Options -->
+            <div class="filter-section">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="missed">Missed</button>
+                </div>
+            </div>
+
+            <!-- Interactive Calendar -->
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <div class="calendar-day">Sun</div>
+                    <div class="calendar-day">Mon</div>
+                    <div class="calendar-day">Tue</div>
+                    <div class="calendar-day">Wed</div>
+                    <div class="calendar-day">Thu</div>
+                    <div class="calendar-day">Fri</div>
+                    <div class="calendar-day">Sat</div>
+                </div>
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- Calendar dates will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Monthly Analytics -->
+            <div class="monthly-analytics">
+                <h3>Monthly Analytics</h3>
+                <div class="analytics-chart">
+                    <canvas id="monthly-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Monthly Achievements -->
+            <div class="monthly-achievements">
+                <h3>Monthly Achievements</h3>
+                <div class="achievement-grid" id="achievement-grid">
+                    <div class="achievement-badge">
+                        <i class="fas fa-fire"></i>
+                        <span>Streak Master</span>
+                        <div class="xp-reward">+50 XP</div>
+                    </div>
+                    <div class="achievement-badge">
+                        <i class="fas fa-trophy"></i>
+                        <span>Perfect Week</span>
+                        <div class="xp-reward">+100 XP</div>
+                    </div>
+                    <div class="achievement-badge locked">
+                        <i class="fas fa-star"></i>
+                        <span>Monthly Champion</span>
+                        <div class="xp-reward">+200 XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Goals -->
+            <div class="monthly-goals">
+                <div class="goals-header">
+                    <h3>Monthly Goals</h3>
+                    <button id="add-monthly-goal" class="add-goal-btn">
+                        <i class="fas fa-plus"></i>
+                        Add Monthly Goal
+                    </button>
+                </div>
+                <div class="goals-list" id="monthly-goals-list">
+                    <div class="goal-item">
+                        <div class="goal-text">Complete 25 days this month</div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%"></div>
+                            </div>
+                            <span class="progress-text">15/25</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Date Detail Modal -->
+    <div id="date-detail-modal" class="modal" style="display: none;">
+        <div class="modal-content date-detail-content">
+            <div class="modal-header">
+                <h3 id="date-detail-title">November 17, 2025</h3>
+                <button id="close-date-detail" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Date Status Overview -->
+                <div class="date-status-overview">
+                    <div class="status-card completion-status">
+                        <i class="fas fa-chart-pie"></i>
+                        <div class="status-info">
+                            <span class="status-label">Completion Rate</span>
+                            <span class="status-value" id="date-completion-rate">0%</span>
+                        </div>
+                    </div>
+                    <div class="status-card streak-impact">
+                        <i class="fas fa-fire"></i>
+                        <div class="status-info">
+                            <span class="status-label">Streak Impact</span>
+                            <span class="status-value" id="date-streak-impact">Maintained</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks for this date -->
+                <div class="date-tasks-section">
+                    <h4>Tasks for this day</h4>
+                    <div class="date-tasks-list" id="date-tasks-list">
+                        <!-- Tasks will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Task History Summary -->
+                <div class="task-history-summary">
+                    <h4>Task Summary</h4>
+                    <div class="history-stats">
+                        <div class="history-stat completed">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="stat-label">Completed</span>
+                            <span class="stat-count" id="completed-count">0</span>
+                        </div>
+                        <div class="history-stat pending">
+                            <i class="fas fa-clock"></i>
+                            <span class="stat-label">Pending</span>
+                            <span class="stat-count" id="pending-count">0</span>
+                        </div>
+                        <div class="history-stat missed">
+                            <i class="fas fa-times-circle"></i>
+                            <span class="stat-label">Missed</span>
+                            <span class="stat-count" id="missed-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Section -->
+                <div class="date-notes-section">
+                    <h4>Notes</h4>
+                    <textarea id="date-notes" class="date-notes-input" placeholder="Add notes for this day..."></textarea>
+                    <button id="save-date-notes" class="save-notes-btn">
+                        <i class="fas fa-save"></i>
+                        Save Notes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dream Modal -->
+    <div id="dream-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Dream</h3>
+                <button id="close-dream-modal" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <textarea id="dream-input-modal" placeholder="Describe your dream or goal..." rows="4"></textarea>
+                
+                <div class="photo-upload-section">
+                    <label for="dream-photo" class="photo-upload-label">
+                        <i class="fas fa-camera"></i>
+                        <span>Add Dream Photo</span>
+                    </label>
+                    <input type="file" id="dream-photo" accept="image/*" style="display: none;">
+                    <div id="photo-preview" class="photo-preview" style="display: none;">
+                        <img id="preview-image" src="" alt="Dream photo preview">
+                        <button id="remove-photo" class="remove-photo-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="save-dream-btn" class="save-dream-btn">
+                    <i class="fas fa-heart"></i>
+                    Save Dream
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Settings Modal -->
+    <div id="time-settings-modal" class="modal" style="display: none;">
+        <div class="modal-content time-settings-content">
+            <div class="modal-header">
+                <h3>Customize Submit Time</h3>
+                <button id="close-time-settings" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="time-setting-section">
+                    <h4>Set Auto-Submit Deadline</h4>
+                    <p>Choose when daily submissions should be blocked:</p>
+                    
+                    <div class="time-selector">
+                        <div class="time-input-group">
+                            <label for="submit-hour">Hour:</label>
+                            <select id="submit-hour" class="time-select">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                                <option value="11">11</option>
+                                <option value="12" selected>12</option>
+                            </select>
+                        </div>
+                        
+                        <div class="time-input-group">
+                            <label for="submit-minute">Minute:</label>
+                            <select id="submit-minute" class="time-select">
+                                <option value="0" selected>00</option>
+                                <option value="15">15</option>
+                                <option value="30">30</option>
+                                <option value="45">45</option>
+                            </select>
+                        </div>
+                        
+                        <div class="time-input-group">
+                            <label for="submit-ampm">AM/PM:</label>
+                            <select id="submit-ampm" class="time-select">
+                                <option value="AM" selected>AM</option>
+                                <option value="PM">PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="current-setting">
+                        <p>Current deadline: <span id="current-deadline">12:00 AM</span></p>
+                    </div>
+                    
+                    <div class="preset-times">
+                        <h5>Quick Presets:</h5>
+                        <div class="preset-buttons">
+                            <button class="preset-btn" data-time="12:00 AM">Midnight</button>
+                            <button class="preset-btn" data-time="11:59 PM">11:59 PM</button>
+                            <button class="preset-btn" data-time="6:00 PM">6:00 PM</button>
+                            <button class="preset-btn" data-time="9:00 PM">9:00 PM</button>
+                        </div>
+                    </div>
+                    
+                    <div class="time-actions">
+                        <button id="save-time-settings" class="save-time-btn">
+                            <i class="fas fa-save"></i>
+                            Save Settings
+                        </button>
+                        <button id="reset-time-settings" class="reset-time-btn">
+                            <i class="fas fa-undo"></i>
+                            Reset to Default
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-Fail Warning Modal -->
+    <div id="auto-fail-modal" class="modal" style="display: none;">
+        <div class="modal-content warning-modal">
+            <div class="modal-header">
+                <h3 id="warning-title">⚠️ Time's Up!</h3>
+                <button id="close-warning-modal" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <p id="warning-text">Tasks not submitted by 12:00 AM have been marked as failed!</p>
+                <div class="warning-actions">
+                    <button id="acknowledge-warning" class="warning-btn">
+                        <i class="fas fa-check"></i>
+                        I Understand
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="category-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Category</h3>
+                <button id="close-category-modal" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="category-input-section">
+                    <label for="category-name">Category Name:</label>
+                    <input type="text" id="category-name" class="category-name-input" placeholder="e.g., Study, Fitness, Business..." maxlength="30">
+                </div>
+                <div class="category-actions">
+                    <button id="save-category-btn" class="save-category-btn">
+                        <i class="fas fa-plus"></i>
+                        Create Category
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Login Modal -->
+    <div id="simple-login-modal" class="modal simple-login-modal">
+        <div class="modal-content simple-login-content">
+            <div class="simple-login-header">
+                <h2>🔐 Enter Your Credentials</h2>
+                <p>Enter your ID and Password to sync your data across devices</p>
+            </div>
+
+            <form id="simple-login-form" class="simple-login-form">
+                <div class="simple-input-group">
+                    <label for="user-id">Your ID</label>
+                    <input type="text" id="user-id" class="simple-input" placeholder="Enter your unique ID (e.g., john123)" required>
+                    <i class="fas fa-user simple-input-icon"></i>
+                </div>
+                
+                <div class="simple-input-group">
+                    <label for="user-password">Your Password</label>
+                    <input type="password" id="user-password" class="simple-input" placeholder="Enter your password" required>
+                    <i class="fas fa-lock simple-input-icon"></i>
+                </div>
+
+                <div id="login-error" class="simple-error"></div>
+
+                <button type="submit" class="simple-submit-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Access My Data
+                </button>
+
+                <div class="simple-info">
+                    <p><i class="fas fa-info-circle"></i> Your data will be saved with this ID and Password combination</p>
+                    <p><i class="fas fa-mobile-alt"></i> Use the same credentials on any device to access your data</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Info Bar -->
+    <div id="simple-user-info" class="simple-user-info" style="display: none;">
+        <div class="simple-user-details">
+            <i class="fas fa-user-circle"></i>
+            <span>ID: <strong id="current-user-id">user123</strong></span>
+        </div>
+        <button id="simple-logout-btn" class="simple-logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script src="wireframe-app.js"></script>
+    <script src="working-sync.js"></script>
+    <script>
+        // Fallback to hide loading screen
+        setTimeout(() => {
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen && loadingScreen.style.display !== 'none') {
+                loadingScreen.style.display = 'none';
+            }
+        }, 3000);
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
